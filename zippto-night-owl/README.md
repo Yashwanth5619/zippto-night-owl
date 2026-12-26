@@ -7,7 +7,7 @@
 | Report | [docs/Zippto_Night_Owl_report.pdf](docs/Zippto_Night_Owl_report.pdf) |
 | CFO memo (1 page) | [docs/CFO_memo.pdf](docs/CFO_memo.pdf) |
 | Answer table with queries | [docs/answer_table.md](docs/answer_table.md) |
-| Live dashboard | ADD-STREAMLIT-LINK-HERE |
+| Live dashboard | https://zippto-night-owl-b56wsmd6lanp9yyd9naxxt.streamlit.app/ |
 
 ## Run it
 1. Unzip the competition dataset into `data/raw/` (raw files are not committed).
