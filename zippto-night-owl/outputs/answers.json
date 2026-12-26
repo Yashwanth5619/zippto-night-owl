@@ -1,0 +1,159 @@
+{
+ "1": {
+  "title": "Delivered orders after cleaning",
+  "sql": "SELECT count(*) AS orders FROM orders_clean;",
+  "result": [
+   {
+    "orders": 316981
+   }
+  ]
+ },
+ "2": {
+  "title": "Net GMV by city since launch",
+  "sql": "SELECT city, round(sum(gmv-refund),2) AS net_gmv FROM orders_clean WHERE since_launch GROUP BY city ORDER BY net_gmv DESC;",
+  "result": [
+   {
+    "city": "Bengaluru",
+    "net_gmv": 32123771.74
+   },
+   {
+    "city": "Mumbai",
+    "net_gmv": 29164027.49
+   },
+   {
+    "city": "Gurugram",
+    "net_gmv": 17017372.66
+   },
+   {
+    "city": "Hyderabad",
+    "net_gmv": 16815852.52
+   }
+  ]
+ },
+ "3": {
+  "title": "Night share of orders since launch",
+  "sql": "SELECT round(100.0*avg(night::INT),2) AS night_share_pct FROM orders_clean WHERE since_launch;",
+  "result": [
+   {
+    "night_share_pct": 16.89
+   }
+  ]
+ },
+ "4": {
+  "title": "AOV night vs day",
+  "sql": "SELECT night, round(avg(gmv),2) AS aov FROM orders_clean WHERE since_launch GROUP BY night ORDER BY night DESC;",
+  "result": [
+   {
+    "night": true,
+    "aov": 475.08
+   },
+   {
+    "night": false,
+    "aov": 575.3
+   }
+  ]
+ },
+ "5": {
+  "title": "On-time % night vs day",
+  "sql": "SELECT night, round(100.0*avg((delivered_minutes<=promised_minutes)::INT),2) AS on_time_pct FROM orders_clean WHERE since_launch GROUP BY night ORDER BY night DESC;",
+  "result": [
+   {
+    "night": true,
+    "on_time_pct": 80.31
+   },
+   {
+    "night": false,
+    "on_time_pct": 66.58
+   }
+  ]
+ },
+ "6": {
+  "title": "Contribution margin per order",
+  "sql": "SELECT night, round(avg(cm),2) AS cm_per_order FROM orders_clean WHERE since_launch GROUP BY night ORDER BY night DESC;",
+  "result": [
+   {
+    "night": true,
+    "cm_per_order": -21.52
+   },
+   {
+    "night": false,
+    "cm_per_order": 97.17
+   }
+  ]
+ },
+ "7": {
+  "title": "City with most negative night CM per order",
+  "sql": "SELECT city, round(avg(cm),2) AS night_cm_per_order FROM orders_clean WHERE since_launch AND night GROUP BY city ORDER BY night_cm_per_order;",
+  "result": [
+   {
+    "city": "Hyderabad",
+    "night_cm_per_order": -52.14
+   },
+   {
+    "city": "Gurugram",
+    "night_cm_per_order": -50.65
+   },
+   {
+    "city": "Mumbai",
+    "night_cm_per_order": -9.41
+   },
+   {
+    "city": "Bengaluru",
+    "night_cm_per_order": -1.77
+   }
+  ]
+ },
+ "8": {
+  "title": "Night repeat rate",
+  "sql": "SELECT round(100.0*avg((n>=2)::INT),2) AS repeat_pct, count(*) AS night_customers FROM (SELECT customer_id, count(*) n FROM orders_clean WHERE since_launch AND night GROUP BY 1);",
+  "result": [
+   {
+    "repeat_pct": 85.72,
+    "night_customers": 8968
+   }
+  ]
+ },
+ "9": {
+  "title": "Refund rate",
+  "sql": "SELECT night, round(100.0*sum(refund)/sum(gmv),3) AS refund_rate_pct FROM orders_clean WHERE since_launch GROUP BY night ORDER BY night DESC;",
+  "result": [
+   {
+    "night": true,
+    "refund_rate_pct": 2.719
+   },
+   {
+    "night": false,
+    "refund_rate_pct": 1.81
+   }
+  ]
+ },
+ "10": {
+  "title": "Duplicate rows removed",
+  "sql": "SELECT (SELECT count(*) FROM std) - (SELECT count(*) FROM dedup) AS duplicate_rows;",
+  "result": [
+   {
+    "duplicate_rows": 3702
+   }
+  ]
+ },
+ "11": {
+  "title": "Raw rows stamped in UTC",
+  "sql": "SELECT count(*) AS utc_rows FROM raw WHERE created_at LIKE '%Z';",
+  "result": [
+   {
+    "utc_rows": 102224
+   }
+  ]
+ },
+ "12": {
+  "title": "Night orders per assigned user, and lift",
+  "sql": "WITH g AS (\n  SELECT a.experiment_group AS grp, count(o.order_id)*1.0/count(DISTINCT a.customer_id) AS per_user\n  FROM assignment a LEFT JOIN orders_clean o ON o.customer_id=a.customer_id AND o.night AND o.since_launch\n  GROUP BY 1)\nSELECT round(f.per_user,4) AS free_delivery, round(c.per_user,4) AS control, round(100*(f.per_user/c.per_user-1),2) AS lift_pct\nFROM g f, g c WHERE f.grp='free_delivery' AND c.grp='control';",
+  "result": [
+   {
+    "free_delivery": 0.7467,
+    "control": 0.6501,
+    "lift_pct": 14.85
+   }
+  ]
+ }
+}

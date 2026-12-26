@@ -1,0 +1,8 @@
+streamlit==1.69.0
+pandas
+pyarrow
+duckdb
+scipy
+statsmodels
+reportlab
+matplotlib
