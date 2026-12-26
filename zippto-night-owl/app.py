@@ -3,7 +3,7 @@ st.set_page_config(page_title="Zippto Night Owl", page_icon="🌙", layout="wide
 
 @st.cache_data
 def load():
-    d = pd.read_parquet("data/orders_clean.parquet")
+    d = pd.read_parquet(__file__.replace("app.py", "data/orders_clean.parquet"))
     d["week"] = pd.to_datetime(d.week).dt.strftime("%Y-%m-%d")
     d["on_time"] = (d.delivered_minutes <= d.promised_minutes).astype(int)
     return d
